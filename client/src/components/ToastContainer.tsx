@@ -1,5 +1,6 @@
 import React from 'react';
-import { useToastStore, ToastItem } from '../store/useToastStore';
+import { Toast, ToastContainer as BsToastContainer } from 'react-bootstrap';
+import { ToastItem, useToastStore } from '../store/useToastStore';
 
 export default function ToastContainer() {
   const { toasts, removeToast } = useToastStore();
@@ -19,48 +20,34 @@ export default function ToastContainer() {
     }
   };
 
-  const getBorderClass = (type: ToastItem['type']) => {
-    switch (type) {
-      case 'success':
-        return 'border-success-subtle bg-white';
-      case 'error':
-        return 'border-danger-subtle bg-white';
-      case 'warning':
-        return 'border-warning-subtle bg-white';
-      default:
-        return 'border-primary-subtle bg-white';
-    }
-  };
-
   return (
-    <div
-      className="toast-container position-fixed top-0 end-0 p-3"
-      style={{ zIndex: 99999, pointerEvents: 'none', maxWidth: '380px', width: '100%' }}
+    <BsToastContainer
+      position="top-end"
+      className="p-3 position-fixed"
+      style={{ zIndex: 1090, maxWidth: '380px', width: '100%' }}
     >
       {toasts.map((item) => (
-        <div
+        <Toast
           key={item.id}
-          className={`toast show border shadow-sm rounded-3 mb-2 p-3 ${getBorderClass(item.type)}`}
-          role="alert"
-          aria-live="assertive"
-          aria-atomic="true"
-          style={{ pointerEvents: 'auto', transition: 'all 0.25s ease' }}
+          onClose={() => removeToast(item.id)}
+          show
+          className="bg-white border shadow-sm rounded-3"
         >
-          <div className="d-flex align-items-start gap-2">
-            <i className={`bi ${getIcon(item.type)} fs-5 mt-n1`}></i>
-            <div className="flex-grow-1">
+          <Toast.Body className="d-flex align-items-start gap-2 p-3">
+            <i className={`bi ${getIcon(item.type)} fs-5 flex-shrink-0`} aria-hidden="true"></i>
+            <div className="flex-grow-1 min-w-0">
               {item.title && <div className="fw-bold small text-dark">{item.title}</div>}
               <div className="small text-muted" style={{ lineHeight: 1.4 }}>{item.message}</div>
             </div>
             <button
               type="button"
-              className="btn-close btn-close-sm ms-auto"
-              aria-label="Close"
+              className="btn-close btn-close-sm ms-auto flex-shrink-0"
+              aria-label="Đóng thông báo"
               onClick={() => removeToast(item.id)}
-            ></button>
-          </div>
-        </div>
+            />
+          </Toast.Body>
+        </Toast>
       ))}
-    </div>
+    </BsToastContainer>
   );
 }

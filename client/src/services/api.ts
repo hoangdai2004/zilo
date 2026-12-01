@@ -129,6 +129,7 @@ export const mapBackendProduct = (p: any): Product => {
     'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80';
   const variants: ProductVariant[] = (p.variants || []).map((variant: any) => ({
     id: variant.id,
+    sku: variant.sku || undefined,
     name: variant.name || '',
     price: Number(variant.price ?? p.discount_price ?? p.price),
     stock: Number(variant.stock ?? 0),

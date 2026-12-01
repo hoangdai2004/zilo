@@ -1,54 +1,60 @@
 import React, { useEffect, useState } from 'react';
+import { Badge, Card, Carousel, Col, Container, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { useProductStore } from '../store/useProductStore';
 import ProductCard from '../components/ProductCard';
 import { Banner } from '../types';
 import { api } from '../services/api';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { BannerSkeleton, ProductGridSkeleton } from '../components/common/Skeletons';
+import { EmptyState, ErrorState } from '../components/common/StateMessage';
 
 export default function HomePage() {
   useDocumentTitle('Trang chủ');
-  const { products, categories, setSelectedCategory, error } = useProductStore();
+  const { products, categories, setSelectedCategory, isLoading, error, fetchProducts } = useProductStore();
   const [banners, setBanners] = useState<Banner[]>([]);
-  const [activeBannerIndex, setActiveBannerIndex] = useState(0);
+  const [loadingBanners, setLoadingBanners] = useState(true);
 
   const featuredProducts = products.slice(0, 8);
+  const discountedProducts = products.filter((p) => p.discountPercent && p.discountPercent > 0).slice(0, 4);
 
-  // Tải danh sách banner từ database
   useEffect(() => {
     let active = true;
-    api.banners.getAll().then((data) => {
-      if (active && data.length > 0) {
-        setBanners(data);
-      }
-    }).catch(() => {
-      // Dùng fallback mặc định nếu chưa có kết nối
-    });
+    setLoadingBanners(true);
+    api.banners.getAll()
+      .then((data) => {
+        if (active) setBanners(data);
+      })
+      .catch(() => {
+        // Fallback hero banner will be displayed
+      })
+      .finally(() => {
+        if (active) setLoadingBanners(false);
+      });
     return () => { active = false; };
   }, []);
 
-  // Tự động chuyển banner sau 5 giây nếu có nhiều hơn 1 banner
-  useEffect(() => {
-    if (banners.length <= 1) return;
-    const timer = setInterval(() => {
-      setActiveBannerIndex((prev) => (prev + 1) % banners.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [banners.length]);
-
-  const currentBanner = banners[activeBannerIndex];
+  const featureBadges = [
+    { icon: 'bi-truck text-primary', title: 'Miễn phí vận chuyển', desc: 'Đơn hàng từ 500k' },
+    { icon: 'bi-shield-check text-success', title: '100% Chính hãng', desc: 'Bảo hành 12-24 tháng' },
+    { icon: 'bi-arrow-repeat text-warning', title: 'Đổi trả 30 ngày', desc: 'Thủ tục nhanh gọn' },
+    { icon: 'bi-headset text-danger', title: 'Hỗ trợ 24/7', desc: 'Tư vấn tận tình' },
+  ];
 
   return (
-    <div className="container py-4">
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+    <Container className="py-4">
+      {error && (
+        <div className="mb-4">
+          <ErrorState message={error} onRetry={() => void fetchProducts()} />
+        </div>
+      )}
 
       {/* Top Hero Section: Category Sidebar + Dynamic Banner Slider */}
-      <div className="row g-4 mb-4">
-        {/* Left Category Sidebar */}
-        <div className="col-12 col-lg-3 d-none d-lg-block">
-          <div className="card sh-card border-0 h-100 p-2 shadow-sm">
+      <Row className="g-4 mb-4">
+        <Col lg={3} className="d-none d-lg-block">
+          <Card className="sh-card-static border-0 h-100 p-2">
             <div className="p-2 border-bottom fw-bold text-dark d-flex align-items-center gap-2">
-              <i className="bi bi-list-ul text-primary fs-5"></i>
+              <i className="bi bi-list-ul text-primary fs-5" aria-hidden="true"></i>
               <span>Danh mục sản phẩm</span>
             </div>
             <div className="d-flex flex-column gap-1 mt-2">
@@ -57,133 +63,174 @@ export default function HomePage() {
                   key={cat.id}
                   to={`/products?category=${cat.id}`}
                   onClick={() => setSelectedCategory(cat.id)}
-                  className="cat-item text-decoration-none"
+                  className="cat-item"
                 >
-                  <i className={`bi ${cat.icon || 'bi-chevron-right'} text-primary`}></i>
-                  <span className="flex-grow-1">{cat.name}</span>
-                  {cat.count && <small className="text-muted">({cat.count})</small>}
+                  <i className={`bi ${cat.icon || 'bi-chevron-right'} text-primary`} aria-hidden="true"></i>
+                  <span className="flex-grow-1 text-truncate">{cat.name}</span>
+                  {cat.count ? <small className="text-muted">({cat.count})</small> : null}
                 </Link>
               ))}
             </div>
-          </div>
-        </div>
+          </Card>
+        </Col>
 
-        {/* Hero Banner Slider / Promotion */}
-        <div className="col-12 col-lg-9">
-          <div
-            className="hero-banner p-4 p-md-5 rounded-4 text-white d-flex flex-column justify-content-center position-relative overflow-hidden shadow-sm"
-            style={{
-              background: currentBanner?.imageUrl
-                ? `linear-gradient(rgba(10, 30, 80, 0.75), rgba(10, 30, 80, 0.75)), url(${currentBanner.imageUrl}) center/cover no-repeat`
-                : 'linear-gradient(135deg, #1677ff 0%, #0050b3 100%)',
-              minHeight: '380px',
-              transition: 'background 0.5s ease',
-            }}
-          >
-            <div className="row align-items-center">
-              <div className="col-md-8 z-1">
-                <span className="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3">
-                  🔥 Ưu đãi nổi bật
-                </span>
-                <h1 className="fw-bolder display-5 mb-3 text-white" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>
-                  {currentBanner?.title || 'Sản phẩm chất lượng - Giá tốt mỗi ngày'}
+        <Col xs={12} lg={9}>
+          {loadingBanners ? (
+            <BannerSkeleton />
+          ) : banners.length > 0 ? (
+            <Carousel
+              interval={5000}
+              pause="hover"
+              className="rounded-4 overflow-hidden shadow-sm hero-banner"
+            >
+              {banners.map((banner) => (
+                <Carousel.Item key={banner.id}>
+                  <div
+                    className="p-4 p-md-5 text-white d-flex flex-column justify-content-center hero-banner"
+                    style={{
+                      background: banner.imageUrl
+                        ? `linear-gradient(rgba(30, 27, 75, 0.72), rgba(30, 27, 75, 0.72)), url(${banner.imageUrl}) center/cover no-repeat`
+                        : 'linear-gradient(135deg, #6d28d9 0%, #2e1065 100%)',
+                    }}
+                  >
+                    <div style={{ maxWidth: '580px' }}>
+                      <Badge bg="warning" text="white" pill className="px-3 py-2 fw-bold mb-3">
+                        Ưu đãi nổi bật
+                      </Badge>
+                      <h1 className="fw-bolder display-6 mb-3 text-white">
+                        {banner.title}
+                      </h1>
+                      {banner.description && (
+                        <p className="fs-6 opacity-90 mb-4 text-white">
+                          {banner.description}
+                        </p>
+                      )}
+                      <Link
+                        to={banner.linkUrl || '/products'}
+                        className="btn btn-light btn-lg text-primary fw-bold px-4 py-2 rounded-pill shadow"
+                      >
+                        Khám phá ngay <i className="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                      </Link>
+                    </div>
+                  </div>
+                </Carousel.Item>
+              ))}
+            </Carousel>
+          ) : (
+            <div
+              className="hero-banner p-4 p-md-5 rounded-4 text-white d-flex flex-column justify-content-center shadow-sm"
+              style={{ background: 'linear-gradient(135deg, #6d28d9 0%, #2e1065 100%)' }}
+            >
+              <div style={{ maxWidth: '580px' }}>
+                <Badge bg="warning" text="white" pill className="px-3 py-2 fw-bold mb-3">
+                  Ưu đãi nổi bật
+                </Badge>
+                <h1 className="fw-bolder display-6 mb-3 text-white">
+                  Sản phẩm chất lượng - Giá tốt mỗi ngày
                 </h1>
-                <p className="fs-6 opacity-90 mb-4 text-white" style={{ maxWidth: '520px' }}>
-                  {currentBanner?.description || 'Mua sắm thông minh - Cuộc sống tiện nghi với hàng ngàn ưu đãi chính hãng lên đến 50%.'}
+                <p className="fs-6 opacity-90 mb-4 text-white">
+                  Mua sắm thông minh - Cuộc sống tiện nghi với hàng ngàn ưu đãi chính hãng lên đến 50%.
                 </p>
-                <Link
-                  to={currentBanner?.linkUrl || '/products'}
-                  className="btn btn-light btn-lg text-primary fw-bold px-4 py-2 rounded-pill shadow"
-                >
-                  Khám phá ngay <i className="bi bi-arrow-right ms-1"></i>
+                <Link to="/products" className="btn btn-light btn-lg text-primary fw-bold px-4 py-2 rounded-pill shadow">
+                  Khám phá ngay <i className="bi bi-arrow-right ms-1" aria-hidden="true"></i>
                 </Link>
               </div>
             </div>
+          )}
 
-            {/* Banner Carousel Controls */}
-            {banners.length > 1 && (
-              <div className="position-absolute bottom-0 end-0 p-3 z-2 d-flex align-items-center gap-2">
-                {banners.map((_, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    aria-label={`Banner ${idx + 1}`}
-                    className={`btn p-0 rounded-pill border-0 ${idx === activeBannerIndex ? 'bg-white' : 'bg-white opacity-50'}`}
-                    style={{ width: idx === activeBannerIndex ? '28px' : '10px', height: '10px', transition: 'all 0.3s' }}
-                    onClick={() => setActiveBannerIndex(idx)}
-                  />
-                ))}
-              </div>
-            )}
+          {/* Feature Highlights */}
+          <Row className="g-2 mt-2">
+            {featureBadges.map((badge) => (
+              <Col xs={6} md={3} key={badge.title}>
+                <Card className="sh-card-static border-0 p-3 h-100 d-flex flex-row align-items-center gap-3">
+                  <i className={`bi ${badge.icon} fs-3 flex-shrink-0`} aria-hidden="true"></i>
+                  <div>
+                    <div className="fw-bold small text-dark">{badge.title}</div>
+                    <small className="text-muted" style={{ fontSize: '0.75rem' }}>{badge.desc}</small>
+                  </div>
+                </Card>
+              </Col>
+            ))}
+          </Row>
+        </Col>
+      </Row>
+
+      {/* Mobile Highlighted Categories */}
+      {categories.length > 0 && (
+        <section className="d-lg-none mb-4">
+          <div className="d-flex justify-content-between align-items-center mb-2">
+            <h5 className="fw-bold mb-0">Danh mục</h5>
+            <Link to="/products" className="small text-primary text-decoration-none fw-semibold">Tất cả</Link>
           </div>
-
-          {/* 4 Feature Badges Under Banner */}
-          <div className="row g-2 mt-2">
-            <div className="col-6 col-md-3">
-              <div className="card sh-card border-0 p-3 h-100 d-flex flex-row align-items-center gap-3">
-                <i className="bi bi-truck fs-3 text-primary"></i>
-                <div>
-                  <div className="fw-bold small text-dark">Miễn phí vận chuyển</div>
-                  <small className="text-muted" style={{ fontSize: '0.75rem' }}>Đơn hàng từ 500k</small>
-                </div>
-              </div>
-            </div>
-            <div className="col-6 col-md-3">
-              <div className="card sh-card border-0 p-3 h-100 d-flex flex-row align-items-center gap-3">
-                <i className="bi bi-shield-check fs-3 text-success"></i>
-                <div>
-                  <div className="fw-bold small text-dark">100% Chính hãng</div>
-                  <small className="text-muted" style={{ fontSize: '0.75rem' }}>Bảo hành 12-24 tháng</small>
-                </div>
-              </div>
-            </div>
-            <div className="col-6 col-md-3">
-              <div className="card sh-card border-0 p-3 h-100 d-flex flex-row align-items-center gap-3">
-                <i className="bi bi-arrow-repeat fs-3 text-warning"></i>
-                <div>
-                  <div className="fw-bold small text-dark">Đổi trả 30 ngày</div>
-                  <small className="text-muted" style={{ fontSize: '0.75rem' }}>Thủ tục nhanh gọn</small>
-                </div>
-              </div>
-            </div>
-            <div className="col-6 col-md-3">
-              <div className="card sh-card border-0 p-3 h-100 d-flex flex-row align-items-center gap-3">
-                <i className="bi bi-headset fs-3 text-danger"></i>
-                <div>
-                  <div className="fw-bold small text-dark">Hỗ trợ 24/7</div>
-                  <small className="text-muted" style={{ fontSize: '0.75rem' }}>Tư vấn tận tình</small>
-                </div>
-              </div>
-            </div>
+          <div className="d-flex gap-2 overflow-auto pb-2">
+            {categories.map((cat) => (
+              <Link
+                key={cat.id}
+                to={`/products?category=${cat.id}`}
+                className="btn btn-outline-primary btn-sm rounded-pill text-nowrap flex-shrink-0"
+              >
+                {cat.name}
+              </Link>
+            ))}
           </div>
-        </div>
-      </div>
+        </section>
+      )}
 
-      {/* Featured Products */}
+      {/* Discounted Products Section */}
+      {!isLoading && discountedProducts.length > 0 && (
+        <section className="mb-5">
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h3 className="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
+                <i className="bi bi-lightning-charge-fill text-warning" aria-hidden="true"></i>
+                <span>Ưu đãi giảm giá</span>
+              </h3>
+              <small className="text-muted">Sản phẩm đang có mức giảm giá hấp dẫn nhất</small>
+            </div>
+            <Link to="/products" className="btn btn-outline-primary btn-sm px-3 rounded-pill">
+              Xem thêm <i className="bi bi-chevron-right ms-1" aria-hidden="true"></i>
+            </Link>
+          </div>
+          <Row xs={2} md={3} lg={4} className="g-3">
+            {discountedProducts.map((product) => (
+              <Col key={product.id}>
+                <ProductCard product={product} />
+              </Col>
+            ))}
+          </Row>
+        </section>
+      )}
+
+      {/* Featured / New Products Section */}
       <section className="mb-5">
         <div className="d-flex justify-content-between align-items-center mb-4">
           <div>
             <h3 className="fw-bold mb-0 text-dark">Sản phẩm nổi bật</h3>
-            <small className="text-muted">Các sản phẩm bán chạy nhất tuần qua</small>
+            <small className="text-muted">Các sản phẩm mới nhất và được ưa chuộng tại Zilo</small>
           </div>
           <Link to="/products" className="btn btn-outline-primary btn-sm px-3 rounded-pill">
-            Xem tất cả <i className="bi bi-chevron-right ms-1"></i>
+            Xem tất cả <i className="bi bi-chevron-right ms-1" aria-hidden="true"></i>
           </Link>
         </div>
 
-        <div className="row g-3">
-          {featuredProducts.map((product) => (
-            <div className="col-6 col-md-4 col-lg-3" key={product.id}>
-              <ProductCard product={product} />
-            </div>
-          ))}
-          {!featuredProducts.length && (
-            <div className="col-12 text-center py-5 text-muted">
-              Đang tải danh sách sản phẩm...
-            </div>
-          )}
-        </div>
+        {isLoading && products.length === 0 ? (
+          <ProductGridSkeleton count={8} />
+        ) : featuredProducts.length === 0 ? (
+          <EmptyState
+            icon="bi-box-seam"
+            title="Chưa có sản phẩm nào"
+            description="Cửa hàng đang cập nhật thêm sản phẩm mới. Vui lòng quay lại sau."
+          />
+        ) : (
+          <Row xs={2} md={3} lg={4} className="g-3">
+            {featuredProducts.map((product) => (
+              <Col key={product.id}>
+                <ProductCard product={product} />
+              </Col>
+            ))}
+          </Row>
+        )}
       </section>
-    </div>
+    </Container>
   );
 }

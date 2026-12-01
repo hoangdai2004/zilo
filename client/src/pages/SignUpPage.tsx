@@ -1,8 +1,19 @@
 import React, { useState } from 'react';
+import { Alert, Button, Card, Col, Container, Form, Row } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+
+interface SignUpErrors {
+  name?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+  agree?: string;
+}
 
 export default function SignUpPage() {
+  useDocumentTitle('Đăng ký tài khoản');
   const navigate = useNavigate();
   const { register, isLoading, error: authError } = useAuthStore();
 
@@ -14,33 +25,40 @@ export default function SignUpPage() {
     agree: true,
   });
 
+  const [fieldErrors, setFieldErrors] = useState<SignUpErrors>({});
   const [errorMsg, setErrorMsg] = useState('');
+
+  const validate = () => {
+    const errors: SignUpErrors = {};
+    if (!form.name.trim()) errors.name = 'Vui lòng nhập họ và tên.';
+    if (!form.email.trim()) {
+      errors.email = 'Vui lòng nhập địa chỉ email.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      errors.email = 'Địa chỉ email không đúng định dạng.';
+    }
+    if (!form.password) {
+      errors.password = 'Vui lòng nhập mật khẩu.';
+    } else if (form.password.length < 12) {
+      errors.password = 'Mật khẩu cần có ít nhất 12 ký tự.';
+    }
+    if (!form.confirmPassword) {
+      errors.confirmPassword = 'Vui lòng xác nhận lại mật khẩu.';
+    } else if (form.password !== form.confirmPassword) {
+      errors.confirmPassword = 'Mật khẩu xác nhận không trùng khớp.';
+    }
+    if (!form.agree) {
+      errors.agree = 'Bạn cần đồng ý với Điều khoản dịch vụ và Chính sách bảo mật.';
+    }
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
+    if (!validate()) return;
 
-    if (!form.name || !form.email || !form.password) {
-      setErrorMsg('Vui lòng điền đầy đủ các trường thông tin!');
-      return;
-    }
-
-    if (form.password !== form.confirmPassword) {
-      setErrorMsg('Mật khẩu và xác nhận mật khẩu không trùng khớp!');
-      return;
-    }
-
-    if (form.password.length < 12) {
-      setErrorMsg('Mật khẩu cần có ít nhất 12 ký tự.');
-      return;
-    }
-
-    if (!form.agree) {
-      setErrorMsg('Bạn cần đồng ý với Điều khoản dịch vụ!');
-      return;
-    }
-
-    const success = await register(form.name, form.email, form.password);
+    const success = await register(form.name.trim(), form.email.trim(), form.password);
     if (success) {
       navigate('/');
     } else {
@@ -49,143 +67,159 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className="container py-5 d-flex align-items-center justify-content-center" style={{ minHeight: '80vh' }}>
-      <div className="card sh-card border-0 overflow-hidden shadow-lg" style={{ maxWidth: '900px', width: '100%' }}>
-        <div className="row g-0">
-          {/* Left Feature Column */}
-          <div
-            className="col-12 col-md-5 d-none d-md-flex flex-column justify-content-between p-5 text-white"
-            style={{
-              background: 'linear-gradient(135deg, #0d6efd 0%, #004085 100%)',
-            }}
+    <Container className="py-5 d-flex align-items-center justify-content-center" style={{ minHeight: '85vh' }}>
+      <Card className="sh-card-static border-0 overflow-hidden shadow-lg w-100" style={{ maxWidth: '900px' }}>
+        <Row className="g-0">
+          <Col
+            md={5}
+            className="d-none d-md-flex flex-column justify-content-between p-5 text-white"
+            style={{ background: 'linear-gradient(135deg, #6d28d9 0%, #2e1065 100%)' }}
           >
             <div>
-              <div className="d-flex align-items-center gap-2 fs-3 fw-bold mb-4">
-                <i className="bi bi-bag-check-fill"></i> ShopHub
-              </div>
+              <Link to="/" className="d-inline-block mb-4" aria-label="Về trang chủ Zilo">
+                <img
+                  src="/logo.png"
+                  alt="Zilo Logo"
+                  className="bg-white rounded-3 p-2 shadow-sm"
+                  style={{ height: '46px', width: 'auto', objectFit: 'contain' }}
+                />
+              </Link>
               <h3 className="fw-bold mb-3">Tạo tài khoản để trải nghiệm mua sắm tốt hơn</h3>
               <p className="opacity-75 small mb-4">
-                Tham gia cùng hàng triệu người tiêu dùng thông thái tại ShopHub ngay hôm nay.
+                Tham gia cùng hàng triệu người tiêu dùng thông thái tại Zilo ngay hôm nay.
               </p>
 
-              {/* Checklist items matching screenshot */}
               <div className="d-flex flex-column gap-3 small">
-                <div className="d-flex align-items-center gap-2">
-                  <div className="bg-white text-primary rounded-circle p-1 d-flex align-items-center justify-content-center" style={{ width: '22px', height: '22px' }}>
-                    <i className="bi bi-check-lg fw-bold"></i>
+                {['Quản lý đơn hàng dễ dàng', 'Lưu sổ địa chỉ nhận hàng', 'Nhận ưu đãi voucher độc quyền'].map((text) => (
+                  <div className="d-flex align-items-center gap-2" key={text}>
+                    <div
+                      className="bg-white text-primary rounded-circle p-1 d-flex align-items-center justify-content-center flex-shrink-0"
+                      style={{ width: '22px', height: '22px' }}
+                    >
+                      <i className="bi bi-check-lg fw-bold" aria-hidden="true"></i>
+                    </div>
+                    <span>{text}</span>
                   </div>
-                  <span>Quản lý đơn hàng dễ dàng</span>
-                </div>
-                <div className="d-flex align-items-center gap-2">
-                  <div className="bg-white text-primary rounded-circle p-1 d-flex align-items-center justify-content-center" style={{ width: '22px', height: '22px' }}>
-                    <i className="bi bi-check-lg fw-bold"></i>
-                  </div>
-                  <span>Nhận ưu đãi độc quyền</span>
-                </div>
-                <div className="d-flex align-items-center gap-2">
-                  <div className="bg-white text-primary rounded-circle p-1 d-flex align-items-center justify-content-center" style={{ width: '22px', height: '22px' }}>
-                    <i className="bi bi-check-lg fw-bold"></i>
-                  </div>
-                  <span>Tích điểm & đổi quà</span>
-                </div>
+                ))}
               </div>
             </div>
 
             <div className="small opacity-75">
               Bảo mật thông tin khách hàng tuyệt đối.
             </div>
-          </div>
+          </Col>
 
-          {/* Right Form Column */}
-          <div className="col-12 col-md-7 p-4 p-lg-5 bg-white">
+          <Col xs={12} md={7} className="p-4 p-lg-5 bg-white">
             <div className="mb-4">
               <h4 className="fw-bold text-dark">Đăng ký tài khoản</h4>
-              <p className="text-muted small">Điền thông tin để tạo tài khoản mới</p>
+              <p className="text-muted small mb-0">Điền thông tin để tạo tài khoản mới</p>
             </div>
 
             {(errorMsg || authError) && (
-              <div className="alert alert-danger py-2 small" role="alert">
-                <i className="bi bi-exclamation-triangle-fill me-2"></i>{errorMsg || authError}
-              </div>
+              <Alert variant="danger" className="py-2 small" role="alert">
+                <i className="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+                {errorMsg || authError}
+              </Alert>
             )}
 
-            <form onSubmit={handleSubmit}>
-              {/* Họ và tên */}
-              <div className="mb-3">
-                <label className="form-label small fw-semibold text-muted">Họ và tên</label>
-                <input
+            <Form onSubmit={handleSubmit} noValidate>
+              <Form.Group controlId="signup-name" className="mb-3">
+                <Form.Label className="small fw-semibold text-muted">Họ và tên</Form.Label>
+                <Form.Control
                   type="text"
-                  className="form-control"
+                  autoComplete="name"
                   placeholder="Nhập họ và tên"
                   value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  required
+                  disabled={isLoading}
+                  isInvalid={Boolean(fieldErrors.name)}
+                  onChange={(e) => {
+                    setForm({ ...form, name: e.target.value });
+                    if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: undefined }));
+                  }}
                 />
-              </div>
+                <Form.Control.Feedback type="invalid">{fieldErrors.name}</Form.Control.Feedback>
+              </Form.Group>
 
-              {/* Email */}
-              <div className="mb-3">
-                <label className="form-label small fw-semibold text-muted">Email</label>
-                <input
+              <Form.Group controlId="signup-email" className="mb-3">
+                <Form.Label className="small fw-semibold text-muted">Email</Form.Label>
+                <Form.Control
                   type="email"
-                  className="form-control"
+                  autoComplete="email"
                   placeholder="Nhập email"
                   value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  required
+                  disabled={isLoading}
+                  isInvalid={Boolean(fieldErrors.email)}
+                  onChange={(e) => {
+                    setForm({ ...form, email: e.target.value });
+                    if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                  }}
                 />
-              </div>
+                <Form.Control.Feedback type="invalid">{fieldErrors.email}</Form.Control.Feedback>
+              </Form.Group>
 
-              {/* Mật khẩu */}
-              <div className="mb-3">
-                <label className="form-label small fw-semibold text-muted">Mật khẩu</label>
-                <input
+              <Form.Group controlId="signup-password" className="mb-3">
+                <Form.Label className="small fw-semibold text-muted">Mật khẩu</Form.Label>
+                <Form.Control
                   type="password"
-                  className="form-control"
+                  autoComplete="new-password"
                   placeholder="Nhập mật khẩu (tối thiểu 12 ký tự)"
                   value={form.password}
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  minLength={12}
-                  required
+                  disabled={isLoading}
+                  isInvalid={Boolean(fieldErrors.password)}
+                  onChange={(e) => {
+                    setForm({ ...form, password: e.target.value });
+                    if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                  }}
                 />
-              </div>
+                <Form.Control.Feedback type="invalid">{fieldErrors.password}</Form.Control.Feedback>
+              </Form.Group>
 
-              {/* Xác nhận mật khẩu */}
-              <div className="mb-3">
-                <label className="form-label small fw-semibold text-muted">Xác nhận mật khẩu</label>
-                <input
+              <Form.Group controlId="signup-confirm-password" className="mb-3">
+                <Form.Label className="small fw-semibold text-muted">Xác nhận mật khẩu</Form.Label>
+                <Form.Control
                   type="password"
-                  className="form-control"
+                  autoComplete="new-password"
                   placeholder="Nhập lại mật khẩu"
                   value={form.confirmPassword}
-                  onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
-                  minLength={12}
-                  required
+                  disabled={isLoading}
+                  isInvalid={Boolean(fieldErrors.confirmPassword)}
+                  onChange={(e) => {
+                    setForm({ ...form, confirmPassword: e.target.value });
+                    if (fieldErrors.confirmPassword) setFieldErrors((prev) => ({ ...prev, confirmPassword: undefined }));
+                  }}
                 />
-              </div>
+                <Form.Control.Feedback type="invalid">{fieldErrors.confirmPassword}</Form.Control.Feedback>
+              </Form.Group>
 
-              {/* Terms checkbox */}
-              <div className="form-check mb-4 small">
-                <input
+              <Form.Group controlId="agreeTerms" className="mb-4 small">
+                <Form.Check
                   type="checkbox"
-                  className="form-check-input"
-                  id="agreeTerms"
                   checked={form.agree}
-                  onChange={(e) => setForm({ ...form, agree: e.target.checked })}
+                  disabled={isLoading}
+                  isInvalid={Boolean(fieldErrors.agree)}
+                  onChange={(e) => {
+                    setForm({ ...form, agree: e.target.checked });
+                    if (fieldErrors.agree) setFieldErrors((prev) => ({ ...prev, agree: undefined }));
+                  }}
+                  label={
+                    <span className="text-muted">
+                      Tôi đồng ý với <Link to="/terms" className="text-primary text-decoration-none">Điều khoản dịch vụ</Link> và{' '}
+                      <Link to="/privacy" className="text-primary text-decoration-none">Chính sách bảo mật</Link>
+                    </span>
+                  }
+                  feedback={fieldErrors.agree}
+                  feedbackType="invalid"
                 />
-                <label className="form-check-label text-muted" htmlFor="agreeTerms">
-                  Tôi đồng ý với <Link to="/terms" className="text-primary text-decoration-none">Điều khoản dịch vụ</Link> và <Link to="/privacy" className="text-primary text-decoration-none">Chính sách bảo mật</Link>
-                </label>
-              </div>
+              </Form.Group>
 
-              {/* Submit */}
-              <button
+              <Button
                 type="submit"
+                variant="primary"
                 disabled={isLoading}
-                className="btn btn-primary w-100 py-2 fw-semibold shadow-sm mb-3"
+                className="w-100 py-2 fw-semibold shadow-sm mb-3"
               >
                 {isLoading ? 'Đang đăng ký...' : 'Đăng ký'}
-              </button>
+              </Button>
 
               <div className="text-center small text-muted">
                 Đã có tài khoản?{' '}
@@ -193,10 +227,10 @@ export default function SignUpPage() {
                   Đăng nhập
                 </Link>
               </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
+            </Form>
+          </Col>
+        </Row>
+      </Card>
+    </Container>
   );
 }

@@ -15,8 +15,8 @@ interface InfoPageContent {
 
 const pages: Record<string, InfoPageContent> = {
   about: {
-    title: 'Giới thiệu ShopHub',
-    intro: 'ShopHub giúp bạn khám phá sản phẩm, quản lý giỏ hàng và theo dõi đơn mua trên cùng một nền tảng.',
+    title: 'Giới thiệu Zilo',
+    intro: 'Zilo giúp bạn khám phá sản phẩm, quản lý giỏ hàng và theo dõi đơn mua trên cùng một nền tảng.',
     sections: [
       { heading: 'Mua sắm thuận tiện', body: 'Tìm kiếm và lọc sản phẩm theo danh mục, xem thông tin chi tiết rồi đặt hàng trực tuyến.' },
       { heading: 'Tài khoản của bạn', body: 'Đăng nhập để quản lý đơn hàng, địa chỉ nhận hàng và danh sách yêu thích.', links: [{ label: 'Đăng nhập', to: '/sign-in' }] },
@@ -31,7 +31,7 @@ const pages: Record<string, InfoPageContent> = {
   },
   terms: {
     title: 'Điều khoản dịch vụ',
-    intro: 'Khi sử dụng ShopHub, vui lòng cung cấp thông tin chính xác và kiểm tra kỹ đơn hàng trước khi xác nhận.',
+    intro: 'Khi sử dụng Zilo, vui lòng cung cấp thông tin chính xác và kiểm tra kỹ đơn hàng trước khi xác nhận.',
     sections: [
       { heading: 'Tài khoản và đơn hàng', body: 'Bạn chịu trách nhiệm bảo mật thông tin đăng nhập. Đơn hàng được tạo theo thông tin giao hàng, sản phẩm và phương thức thanh toán đã xác nhận tại bước thanh toán.' },
       { heading: 'Thông tin sản phẩm', body: 'Giá, tồn kho và khả năng cung cấp được hiển thị theo dữ liệu hiện có trên hệ thống và có thể thay đổi trước khi đơn hàng được xác nhận.' },
@@ -40,7 +40,7 @@ const pages: Record<string, InfoPageContent> = {
   },
   privacy: {
     title: 'Chính sách bảo mật',
-    intro: 'ShopHub sử dụng thông tin tài khoản và đơn hàng để cung cấp các chức năng mua sắm trên website.',
+    intro: 'Zilo sử dụng thông tin tài khoản và đơn hàng để cung cấp các chức năng mua sắm trên website.',
     sections: [
       { heading: 'Thông tin tài khoản', body: 'Thông tin bạn cung cấp được dùng cho việc đăng nhập, quản lý tài khoản và xử lý các yêu cầu liên quan.' },
       { heading: 'Thông tin đơn hàng', body: 'Tên người nhận, số điện thoại và địa chỉ giao hàng được sử dụng để tạo và quản lý đơn hàng.' },
@@ -58,7 +58,7 @@ const pages: Record<string, InfoPageContent> = {
   },
   'buying-guide': {
     title: 'Hướng dẫn mua hàng',
-    intro: 'Bạn có thể đặt hàng trên ShopHub theo các bước đơn giản sau.',
+    intro: 'Bạn có thể đặt hàng trên Zilo theo các bước đơn giản sau.',
     sections: [
       { heading: '1. Chọn sản phẩm', body: 'Tìm sản phẩm từ danh mục hoặc thanh tìm kiếm, sau đó xem chi tiết và chọn số lượng phù hợp.', links: [{ label: 'Bắt đầu mua sắm', to: '/products' }] },
       { heading: '2. Kiểm tra giỏ hàng', body: 'Xem lại sản phẩm và số lượng trong giỏ trước khi tiếp tục.' , links: [{ label: 'Mở giỏ hàng', to: '/cart' }] },

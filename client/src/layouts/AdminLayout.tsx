@@ -22,8 +22,13 @@ export default function AdminLayout() {
       {/* Admin Sidebar */}
       <aside className="admin-sidebar d-flex flex-column flex-shrink-0 p-3" style={{ width: '260px' }}>
         <Link to="/admin" className="d-flex align-items-center mb-4 text-white text-decoration-none px-2 gap-2">
-          <i className="bi bi-bag-check-fill text-primary fs-3"></i>
-          <span className="fs-5 fw-bold">Zilo Admin</span>
+          <img
+            src="/logo.png"
+            alt="Zilo Admin"
+            className="bg-white rounded-2 p-1"
+            style={{ height: '34px', width: 'auto', objectFit: 'contain' }}
+          />
+          <span className="fs-6 fw-bold text-white">Admin Portal</span>
         </Link>
         <hr className="text-secondary my-2" />
         <ul className="nav nav-pills flex-column mb-auto gap-1">

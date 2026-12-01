@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
+import { Alert, Button, Card, Container, Form } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export default function ForgotPasswordPage() {
+  useDocumentTitle('Quên mật khẩu');
   const [email, setEmail] = useState('');
+  const [emailError, setEmailError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -12,10 +16,21 @@ export default function ForgotPasswordPage() {
     event.preventDefault();
     setError('');
     setMessage('');
-    setIsSubmitting(true);
+    setEmailError('');
 
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setEmailError('Vui lòng nhập email tài khoản.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setEmailError('Email không đúng định dạng.');
+      return;
+    }
+
+    setIsSubmitting(true);
     try {
-      setMessage(await api.auth.sendPasswordResetLink(email.trim()));
+      setMessage(await api.auth.sendPasswordResetLink(trimmed));
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Không thể gửi yêu cầu đặt lại mật khẩu.');
     } finally {
@@ -24,38 +39,51 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="container py-5 d-flex align-items-center justify-content-center" style={{ minHeight: '80vh' }}>
-      <div className="card sh-card border-0 shadow-lg p-4 p-md-5" style={{ maxWidth: 520, width: '100%' }}>
-        <Link to="/sign-in" className="brand-logo text-primary text-decoration-none fw-bold fs-3 mb-4">
-          <i className="bi bi-bag-check-fill me-2"></i>ShopHub
+    <Container className="py-5 d-flex align-items-center justify-content-center" style={{ minHeight: '80vh' }}>
+      <Card className="sh-card-static border-0 shadow-lg p-4 p-md-5 w-100" style={{ maxWidth: 520 }}>
+        <Link to="/sign-in" className="d-inline-block text-decoration-none mb-4" aria-label="Về trang đăng nhập">
+          <img
+            src="/logo.png"
+            alt="Zilo Logo"
+            style={{ height: '42px', width: 'auto', objectFit: 'contain' }}
+          />
         </Link>
         <h1 className="h4 fw-bold">Quên mật khẩu?</h1>
-        <p className="text-muted small">Nhập email tài khoản. Nếu email đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.</p>
+        <p className="text-muted small">
+          Nhập email tài khoản. Nếu email đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.
+        </p>
 
-        {error && <div className="alert alert-danger py-2 small" role="alert">{error}</div>}
-        {message && <div className="alert alert-success py-2 small" role="status">{message}</div>}
+        {error && <Alert variant="danger" className="py-2 small" role="alert">{error}</Alert>}
+        {message && <Alert variant="success" className="py-2 small" role="status">{message}</Alert>}
 
-        <form onSubmit={handleSubmit}>
-          <label htmlFor="reset-email" className="form-label small fw-semibold">Email</label>
-          <input
-            id="reset-email"
-            className="form-control mb-3"
-            type="email"
-            autoComplete="email"
-            required
-            maxLength={255}
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-          <button type="submit" className="btn btn-primary w-100" disabled={isSubmitting || !email.trim()}>
+        <Form onSubmit={handleSubmit} noValidate>
+          <Form.Group controlId="reset-email" className="mb-3">
+            <Form.Label className="small fw-semibold">Email</Form.Label>
+            <Form.Control
+              type="email"
+              autoComplete="email"
+              maxLength={255}
+              value={email}
+              disabled={isSubmitting}
+              isInvalid={Boolean(emailError)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                if (emailError) setEmailError('');
+              }}
+            />
+            <Form.Control.Feedback type="invalid">{emailError}</Form.Control.Feedback>
+          </Form.Group>
+          <Button type="submit" variant="primary" className="w-100" disabled={isSubmitting}>
             {isSubmitting ? 'Đang gửi...' : 'Gửi liên kết đặt lại mật khẩu'}
-          </button>
-        </form>
+          </Button>
+        </Form>
 
         <div className="text-center small mt-4">
-          <Link to="/sign-in" className="text-decoration-none"><i className="bi bi-arrow-left me-1"></i>Quay lại đăng nhập</Link>
+          <Link to="/sign-in" className="text-decoration-none">
+            <i className="bi bi-arrow-left me-1" aria-hidden="true"></i>Quay lại đăng nhập
+          </Link>
         </div>
-      </div>
-    </div>
+      </Card>
+    </Container>
   );
 }

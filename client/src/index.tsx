@@ -1,7 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import './index.css';
-import 'bootstrap/dist/js/bootstrap.bundle.min.js';
+import './styles/theme.scss';
 import App from './App';
 import { BrowserRouter } from 'react-router-dom';
 

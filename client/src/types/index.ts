@@ -57,6 +57,7 @@ export interface Product {
 
 export interface ProductVariant {
   id: string | number;
+  sku?: string;
   name: string;
   price: number;
   stock: number;
